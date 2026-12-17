@@ -17,20 +17,12 @@ Sign up for a free **Beginner** account at https://www.pythonanywhere.com. Your 
 part of the web address, so pick it with that in mind.
 
 ## 2. Get the code from GitHub
-The code is in the private repository `soumanjyotiofficial/secret-santa`. A private repository needs
-a token to download:
-
-1. On GitHub: profile picture → **Settings → Developer settings → Personal access tokens →
-   Fine-grained tokens → Generate new token**. Give it access to **only** `secret-santa`, with
-   **Contents: Read-only**. Copy the token (it's shown once).
-2. On PythonAnywhere open **Consoles → Bash** and run:
+The code is in the public repository https://github.com/soumanjyotiofficial/secret-santa.
+On PythonAnywhere open **Consoles → Bash** and run:
 
 ```bash
 git clone https://github.com/soumanjyotiofficial/secret-santa.git Secret_Santa
 ```
-
-   When it asks, the username is `soumanjyotiofficial` and the password is the **token**, not your
-   GitHub password.
 
 **Your database isn't on GitHub** (it holds people's emails and password hashes, so it's kept out on purpose).
 To bring your existing data across, upload `secret_santa/db.sqlite3` from your computer on the
