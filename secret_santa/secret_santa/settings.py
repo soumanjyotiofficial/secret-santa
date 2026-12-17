@@ -32,6 +32,12 @@ if not DEBUG and SECRET_KEY.startswith("django-insecure-"):
 ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'testserver'] + [
     h.strip() for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",") if h.strip()
 ]
+# Where the Django admin lives. On your computer it's /admin/. On the live site set
+# DJANGO_ADMIN_URL to a secret path so /admin/ doesn't exist and the panel can't be found.
+ADMIN_URL = os.environ.get("DJANGO_ADMIN_URL", "admin").strip().strip("/") + "/"
+if ADMIN_URL == "/":
+    ADMIN_URL = "admin/"
+
 CSRF_TRUSTED_ORIGINS = [f"https://{h}" for h in ALLOWED_HOSTS if "." in h and not h[0].isdigit()]
 
 if not DEBUG:

@@ -300,6 +300,26 @@ class OrganizationFlowTests(TestCase):
         r = admin.post(reverse("admin:events_eventmember_change", args=[m.pk]), {"wishlist": "x"})
         self.assertEqual(r.status_code, 403)
 
+    def test_admin_can_live_at_a_secret_path(self):
+        from importlib import reload
+
+        from django.test import override_settings
+        from django.urls import clear_url_caches
+
+        import secret_santa.urls as root_urls
+
+        try:
+            with override_settings(ADMIN_URL="hidden-panel-x7q/"):
+                clear_url_caches()
+                reload(root_urls)
+                self.assertEqual(self.client.get("/admin/").status_code, 404)
+                self.assertEqual(self.client.get("/admin/login/").status_code, 404)
+                self.assertEqual(self.client.get("/hidden-panel-x7q/login/").status_code, 200)
+        finally:
+            clear_url_caches()
+            reload(root_urls)
+        self.assertEqual(self.client.get("/admin/login/").status_code, 200)
+
     # ----- Amazon affiliate links -----
 
     def test_amazon_links_only_when_enabled_and_after_unwrapping(self):

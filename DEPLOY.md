@@ -78,13 +78,16 @@ os.environ["DJANGO_SETTINGS_MODULE"] = "secret_santa.settings"
 os.environ["DJANGO_DEBUG"] = "0"
 os.environ["DJANGO_SECRET_KEY"] = "PASTE-THE-SECRET-KEY-HERE"
 os.environ["DJANGO_ALLOWED_HOSTS"] = "YOURNAME.pythonanywhere.com"
+# Secret admin address: /admin/ won't exist. Use a long random word you'll remember to bookmark.
+os.environ["DJANGO_ADMIN_URL"] = "PASTE-A-SECRET-PATH-HERE"
 
 from django.core.wsgi import get_wsgi_application
 application = get_wsgi_application()
 ```
 
 7. Scroll up and click the big green **Reload** button.
-8. Open `https://YOURNAME.pythonanywhere.com`. The admin is at `/admin/`.
+8. Open `https://YOURNAME.pythonanywhere.com`. The admin is at `/YOUR-SECRET-PATH/`
+   (`/admin/` shows "Not Found"). Bookmark it: nothing on the site links to it.
 
 ## 5. After it's live
 - **Amazon affiliate links**: in `/admin/` → Amazon affiliate settings, add your tracking ID.
