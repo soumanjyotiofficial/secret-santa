@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Corporate directory · Secret Santa{% endblock %}
+{% block main %}
+<section class="wrap">
+  <div class="page-head">
+    <div>
+      <h1>Corporate directory</h1>
+      <p class="sub">{{ total }} companies are registered. Search by company or department.</p>
+    </div>
+    {% if user.is_representative or user.is_superuser %}<a class="btn btn-gold" href="{% url 'event_create' %}">+ Register organization</a>{% endif %}
+  </div>
+
+  <div class="search-box">
+    <svg viewBox="0 0 24 24" width="22" aria-hidden="true"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="2.5" fill="none"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+    <input id="search" type="search" placeholder="Type a company or department…" autocomplete="off" aria-label="Search companies">
+    <span id="resultCount" class="count-pill"></span>
+  </div>
+
+  <div id="company-list" class="dir-grid">
+    {% for c in companies %}
+    <article class="card dir-card" data-search="{{ c.name|lower }} {% for d in c.departments %}{{ d|lower }} {% endfor %}">
+      <div class="dir-head">
+        <span class="avatar" style="--h: {% widthratio forloop.counter 1 37 %}">{{ c.name|slice:":1"|upper }}</span>
+        <h3>{{ c.name }}</h3>
+      </div>
+      <div class="chips">
+        {% for d in c.departments %}<span class="chip">{{ d }}</span>{% endfor %}
+      </div>
+    </article>
+    {% empty %}
+    <p class="card">The directory is empty. An admin can import <b>compay_db.csv</b> from the admin panel.</p>
+    {% endfor %}
+  </div>
+  <p id="noMatch" class="card center" hidden>No company or department matches “<span></span>”.{% if user.is_representative %} You can still <a href="{% url 'event_create' %}">register it</a>.{% endif %}</p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const input = document.getElementById("search");
+  const cards = [...document.querySelectorAll(".dir-card")];
+  const count = document.getElementById("resultCount");
+  const none = document.getElementById("noMatch");
+  function run() {
+    const q = input.value.trim().toLowerCase();
+    let shown = 0;
+    cards.forEach((c) => {
+      const hit = !q || c.dataset.search.includes(q);
+      c.hidden = !hit;
+      if (hit) shown++;
+      c.querySelectorAll(".chip").forEach((chip) => chip.classList.toggle("hit", !!q && chip.textContent.toLowerCase().includes(q)));
+    });
+    count.textContent = shown + (shown === 1 ? " company" : " companies");
+    none.hidden = shown > 0;
+    none.querySelector("span").textContent = input.value;
+  }
+  input.addEventListener("input", run);
+  run();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}My organizations · Secret Santa{% endblock %}
+{% block main %}
+<section class="wrap">
+  <div class="page-head">
+    <h1>My organizations</h1>
+    <a class="btn btn-gold" href="{% url 'event_create' %}">+ Register organization</a>
+  </div>
+  {% if events %}
+  <div class="grid">
+    {% for e in events %}
+    <a class="card event-card" href="{{ e.get_absolute_url }}">
+      <div class="ribbon {% if e.is_drawn %}done{% endif %}">{% if e.is_drawn %}Assigned ✓{% else %}Signing up{% endif %}</div>
+      <p class="org">{{ e.company_name }}{% if e.department %} · {{ e.department }}{% endif %} · <b>{{ e.display_code }}</b></p>
+      <h3>{{ e.title }}</h3>
+      <p class="muted">{{ e.n }} member{{ e.n|pluralize }}{% if e.budget %} · {{ e.budget }}{% endif %}{% if e.exchange_date %} · {{ e.exchange_date|date:"d M" }}{% endif %}</p>
+      {% if e.is_drawn %}<div class="bar"><span style="width: {% widthratio e.revealed e.n 100 %}%"></span></div><small class="muted">{{ e.revealed }} of {{ e.n }} unwrapped</small>{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card empty center">
+    <svg viewBox="0 0 120 120" width="120" class="bounce" aria-hidden="true"><rect x="20" y="50" width="80" height="58" rx="6" fill="#c8102e"/><rect x="12" y="36" width="96" height="18" rx="4" fill="#e0263f"/><rect x="55" y="36" width="10" height="72" fill="#f5c542"/><path d="M60 36c-14-22-34-10-14 0M60 36c14-22 34-10 14 0" stroke="#f5c542" stroke-width="6" fill="none" stroke-linecap="round"/></svg>
+    <h2>No organization yet</h2>
+    <p class="muted">Register your organization to get the code your employees sign up with.</p>
+    <a class="btn btn-red" href="{% url 'event_create' %}">Register your organization</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

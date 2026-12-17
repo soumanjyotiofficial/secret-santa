@@ -1,0 +1,59 @@
+<svg class="sky" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fff8d6" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#fff8d6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- stars -->
+  <g class="stars">
+    <circle cx="80" cy="40" r="2"><animate attributeName="opacity" values="1;.2;1" dur="2.4s" repeatCount="indefinite"/></circle>
+    <circle cx="210" cy="90" r="1.5"><animate attributeName="opacity" values=".3;1;.3" dur="3.1s" repeatCount="indefinite"/></circle>
+    <circle cx="360" cy="30" r="2"><animate attributeName="opacity" values="1;.3;1" dur="1.9s" repeatCount="indefinite"/></circle>
+    <circle cx="520" cy="70" r="1.5"><animate attributeName="opacity" values=".4;1;.4" dur="2.7s" repeatCount="indefinite"/></circle>
+    <circle cx="640" cy="25" r="2.2"><animate attributeName="opacity" values="1;.2;1" dur="3.4s" repeatCount="indefinite"/></circle>
+    <circle cx="900" cy="110" r="1.6"><animate attributeName="opacity" values=".2;1;.2" dur="2.2s" repeatCount="indefinite"/></circle>
+    <circle cx="960" cy="35" r="2"><animate attributeName="opacity" values="1;.4;1" dur="2.9s" repeatCount="indefinite"/></circle>
+    <circle cx="140" cy="150" r="1.4"><animate attributeName="opacity" values=".5;1;.5" dur="2s" repeatCount="indefinite"/></circle>
+  </g>
+  <!-- moon -->
+  <circle cx="800" cy="95" r="90" fill="url(#moonGlow)"/>
+  <circle cx="800" cy="95" r="52" fill="#fff6cc"/>
+  <circle cx="782" cy="80" r="8" fill="#efe2a6"/><circle cx="818" cy="112" r="11" fill="#efe2a6"/><circle cx="822" cy="74" r="5" fill="#efe2a6"/>
+
+  <!-- Santa's sleigh flying along a path -->
+  <g class="sleigh">
+    <g transform="scale(0.55)">
+      <!-- reins -->
+      <path d="M58 46 L150 40 L240 36" stroke="#e9f1fb" stroke-width="2" fill="none"/>
+      <!-- reindeer x3 -->
+      <g fill="#e9f1fb">
+        <g transform="translate(150 20)">
+          <ellipse cx="30" cy="30" rx="26" ry="11"/><path d="M50 24 L64 8 L70 12 L58 28Z"/><circle cx="67" cy="10" r="6"/>
+          <path d="M64 4 L60 -8 M62 -2 L56 -6 M68 4 L74 -8 M72 -2 L78 -4" stroke="#e9f1fb" stroke-width="2.5"/>
+          <g stroke="#e9f1fb" stroke-width="4" stroke-linecap="round">
+            <line x1="14" y1="38" x2="4" y2="52"><animate attributeName="x2" values="4;20;4" dur=".5s" repeatCount="indefinite"/></line>
+            <line x1="44" y1="38" x2="58" y2="50"><animate attributeName="x2" values="58;40;58" dur=".5s" repeatCount="indefinite"/></line>
+          </g>
+        </g>
+        <g transform="translate(240 14)">
+          <ellipse cx="30" cy="30" rx="26" ry="11"/><path d="M50 24 L64 8 L70 12 L58 28Z"/><circle cx="67" cy="10" r="6"/>
+          <circle cx="74" cy="11" r="4" fill="#ff2b2b"><animate attributeName="r" values="3;5;3" dur="1s" repeatCount="indefinite"/></circle>
+          <path d="M64 4 L60 -8 M62 -2 L56 -6 M68 4 L74 -8 M72 -2 L78 -4" stroke="#e9f1fb" stroke-width="2.5"/>
+          <g stroke="#e9f1fb" stroke-width="4" stroke-linecap="round">
+            <line x1="14" y1="38" x2="20" y2="52"><animate attributeName="x2" values="20;4;20" dur=".5s" repeatCount="indefinite"/></line>
+            <line x1="44" y1="38" x2="40" y2="52"><animate attributeName="x2" values="40;58;40" dur=".5s" repeatCount="indefinite"/></line>
+          </g>
+        </g>
+        <!-- sleigh -->
+        <path d="M0 40 L70 40 L84 20 L92 22 L80 58 L10 58 C-6 58 -6 72 8 72 L96 72" stroke="#e9f1fb" stroke-width="4" fill="#e9f1fb"/>
+        <!-- santa -->
+        <circle cx="34" cy="26" r="16"/><circle cx="36" cy="6" r="9"/><path d="M28 0 L44 -4 L52 10Z"/>
+        <!-- gift sack -->
+        <path d="M2 40 C-8 10 22 4 24 30Z"/>
+      </g>
+    </g>
+    <animateMotion dur="14s" repeatCount="indefinite" rotate="auto"
+      path="M-220 230 C150 120 380 200 600 110 S 950 60 1250 40" />
+  </g>
+</svg>

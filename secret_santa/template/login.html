@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Login · Secret Santa{% endblock %}
+{% block main %}
+<section class="narrow card festive">
+  <svg class="login-hat" viewBox="0 0 120 100" width="90" aria-hidden="true">
+    <path d="M20 78 C30 30 60 8 92 22 C100 26 104 36 100 44 C90 34 74 34 66 48 L84 78Z" fill="#c8102e"/>
+    <circle cx="100" cy="46" r="10" fill="#fff"/><rect x="10" y="74" width="84" height="18" rx="9" fill="#fff"/>
+  </svg>
+  <h1 class="center">Login to your account</h1>
+  <p class="muted center">Representatives and employees log in here.</p>
+  <form class="form" action="{% url 'login_page' %}" method="post">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <label>Email or username <input type="text" name="username" placeholder="yourname@gmail.com" required autocomplete="username"></label>
+    <label>Password <input type="password" name="password" placeholder="Your password" required autocomplete="current-password"></label>
+    <button type="submit" class="btn btn-red btn-block">Login 🎅</button>
+  </form>
+  <p class="muted center small">New employee? <a href="{% url 'join_organization' %}">Sign up with your organization code</a>.<br>
+    Representative without an account? <a href="{% url 'registration' %}">Register here</a></p>
+</section>
+{% endblock %}

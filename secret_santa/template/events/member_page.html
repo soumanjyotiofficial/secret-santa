@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}Your Secret Santa · {{ event.title }}{% endblock %}
+{% block body_class %}page-reveal{% endblock %}
+{% block main %}
+<section class="hero hero-small">
+  {% include "_sleigh.html" %}
+  <div class="hero-inner center-col">
+    <p class="org">{{ event.company_name }} · {{ event.department }}</p>
+    <h1>{{ event.title }}</h1>
+    <p class="lead">
+      {% if not event.is_drawn %}Names haven't been drawn yet. Add your wishlist now — you'll get an email when it's time to unwrap.
+      {% elif me.has_revealed %}You're Secret Santa for <b>{{ me.giftee.display_name }}</b>. Keep it secret! 🤫
+      {% else %}Your gift is waiting. Tap the box to see who you're Secret Santa for.{% endif %}
+    </p>
+  </div>
+</section>
+
+<section class="wrap reveal-wrap">
+  {% if event.is_drawn and me.giftee %}
+  <div class="stage{% if me.has_revealed %} revealed{% endif %}" id="stage" data-reveal-url="{% url 'member_reveal' event.pk %}">
+    <div class="name-card" id="nameCard" aria-live="polite">
+      <small>You are Secret Santa for</small>
+      <h2 id="gifteeName">{% if me.has_revealed %}{{ me.giftee.display_name }}{% else %}…{% endif %}</h2>
+      <div id="gifteeWish" class="wish" {% if not me.has_revealed or not me.giftee.wishlist %}hidden{% endif %}>
+        <small>Their wishlist</small><p>{% if me.has_revealed %}{{ me.giftee.wishlist }}{% endif %}</p>
+      </div>
+      {% if me.has_revealed and not me.giftee.wishlist %}<p class="muted small">No wishlist yet — ask them in the chat below!</p>{% endif %}
+      <div class="shop" id="shopBox" {% if not shop %}hidden{% endif %}>
+        <small>Buy a gift</small>
+        <ul class="shop-items" id="shopItems">
+          {% for it in shop.items %}<li><a href="{{ it.url }}" target="_blank" rel="sponsored noopener noreferrer">🛒 {{ it.label }}</a></li>{% endfor %}
+        </ul>
+        <a class="btn btn-sm btn-gold" id="shopBrowse" href="{{ shop.browse|default:'#' }}" target="_blank" rel="sponsored noopener noreferrer">Browse gifts on Amazon ↗</a>
+        <p class="muted small" id="shopNote">{{ shop.disclosure }}</p>
+      </div>
+    </div>
+    <button class="gift{% if me.has_revealed %} open{% endif %}" id="gift" type="button" aria-label="Open your gift to reveal your person">
+      <svg viewBox="0 0 240 260" width="240" height="260">
+        <defs>
+          <linearGradient id="boxG" x1="0" x2="1"><stop offset="0" stop-color="#a50d25"/><stop offset=".5" stop-color="#d81b3a"/><stop offset="1" stop-color="#a50d25"/></linearGradient>
+          <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="3" fill="#fff" opacity=".25"/></pattern>
+        </defs>
+        <ellipse cx="120" cy="250" rx="96" ry="8" fill="#000" opacity=".18"/>
+        <g class="box">
+          <rect x="30" y="120" width="180" height="128" rx="6" fill="url(#boxG)"/>
+          <rect x="30" y="120" width="180" height="128" rx="6" fill="url(#dots)"/>
+          <rect x="108" y="120" width="24" height="128" fill="#f5c542"/>
+          <rect x="30" y="120" width="180" height="14" fill="#000" opacity=".12"/>
+        </g>
+        <g class="lid">
+          <rect x="20" y="92" width="200" height="34" rx="6" fill="#e0263f"/>
+          <rect x="20" y="92" width="200" height="34" rx="6" fill="url(#dots)"/>
+          <rect x="106" y="92" width="28" height="34" fill="#f5c542"/>
+          <g class="bow">
+            <path d="M120 94 C92 50 54 62 76 88 C84 96 104 96 120 94Z" fill="#f5c542" stroke="#d9a520" stroke-width="2"/>
+            <path d="M120 94 C148 50 186 62 164 88 C156 96 136 96 120 94Z" fill="#f5c542" stroke="#d9a520" stroke-width="2"/>
+            <circle cx="120" cy="92" r="11" fill="#d9a520"/>
+          </g>
+        </g>
+        <g class="sparkles">
+          <path d="M40 60 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4Z" fill="#ffd166"/>
+          <path d="M200 40 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z" fill="#fff"/>
+          <path d="M210 150 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3Z" fill="#ffd166"/>
+        </g>
+      </svg>
+      <span class="tap-hint">Tap to unwrap</span>
+    </button>
+    <svg id="confetti" class="confetti" viewBox="-200 -200 400 400" aria-hidden="true"></svg>
+  </div>
+  {% endif %}
+
+  <div class="member-grid">
+    {% if event.is_drawn %}
+    <div class="card chat-card" id="chatCard"
+         data-giftee-url="{% url 'chat_thread' event.pk 'giftee' %}"
+         data-santa-url="{% url 'chat_thread' event.pk 'santa' %}">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" class="tab" data-role="giftee" {% if not me.has_revealed %}disabled title="Unwrap your gift first"{% endif %} aria-selected="false">🎁 Chat with your giftee</button>
+        <button type="button" role="tab" class="tab" data-role="santa" {% if not has_santa %}disabled{% endif %} aria-selected="false">🎅 Message your Secret Santa</button>
+      </div>
+      <p class="chat-help" data-for="giftee" hidden>You're anonymous here — <b>{% if me.has_revealed %}{{ me.giftee.display_name }}{% else %}your giftee{% endif %}</b> sees you as “Secret Santa”.</p>
+      <p class="chat-help" data-for="santa" hidden>Send wishes and hints to your Secret Santa. Their name stays a surprise.</p>
+      <div class="chat-log" id="chatLog" aria-live="polite"></div>
+      <form class="chat-form" id="chatForm">
+        <input id="chatInput" maxlength="1000" placeholder="Write a message…" autocomplete="off" aria-label="Message">
+        <button class="btn btn-red" aria-label="Send">Send ➤</button>
+      </form>
+    </div>
+    {% endif %}
+
+    <div class="card wish-card">
+      <h2>🎀 Your wishlist</h2>
+      <p class="muted">Your Secret Santa sees this when they unwrap your name.</p>
+      <form method="post" class="form">
+        {% csrf_token %}
+        <textarea name="wishlist" rows="5" maxlength="1000" placeholder="Books, filter coffee, board games, a cosy scarf…">{{ me.wishlist }}</textarea>
+        <button class="btn btn-gold">Save wishlist</button>
+      </form>
+      <ul class="facts">
+        {% if event.budget %}<li><span>💰</span> Budget <b>{{ event.budget }}</b></li>{% endif %}
+        {% if event.exchange_date %}<li><span>📅</span> Exchange on <b>{{ event.exchange_date|date:"l, d M Y" }}</b></li>{% endif %}
+        <li><span>👤</span> Organised by {{ event.representative.display_name }}</li>
+      </ul>
+      {% if event.note %}<p class="note-inline">📌 {{ event.note|linebreaksbr }}</p>{% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

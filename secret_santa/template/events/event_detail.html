@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}{{ event.title }} · Secret Santa{% endblock %}
+{% block main %}
+<section class="wrap">
+  <div class="page-head">
+    <div>
+      <p class="org">{{ event.company_name }}{% if event.department %} · {{ event.department }}{% endif %}</p>
+      <h1>{{ event.title }}</h1>
+      <p class="sub">{% if event.budget %}Budget {{ event.budget }} · {% endif %}{% if event.exchange_date %}Exchange on {{ event.exchange_date|date:"l, d M Y" }} · {% endif %}{{ members|length }} member{{ members|length|pluralize }}</p>
+    </div>
+    <div class="status-pill {% if event.is_drawn %}done{% endif %}">
+      {% if event.is_drawn %}🎁 Assigned · {{ revealed }}/{{ members|length }} unwrapped{% else %}✉️ {{ members|length }} joined{% endif %}
+    </div>
+  </div>
+
+  <div class="card org-code-card">
+    <div>
+      <small class="muted">Organization code</small>
+      <p class="org-code" id="orgCode">{{ event.display_code }}</p>
+      <p class="muted small">{% if event.is_drawn %}Secret Santas are assigned, so the code is closed to new sign-ups. Reset the assignment to let more people join.{% else %}Employees sign up at <b>{{ join_base }}</b> with this code, or open the link below.{% endif %}</p>
+    </div>
+    {% if not event.is_drawn %}
+    <div class="code-actions">
+      <button type="button" class="btn btn-sm btn-gold copy" data-copy="{{ event.display_code }}">Copy code</button>
+      <button type="button" class="btn btn-sm btn-ghost-dark copy" data-copy="{{ join_url }}">Copy sign-up link</button>
+    </div>
+    {% endif %}
+  </div>
+
+  {% with total=members|length %}
+  <ol class="stepper">
+    <li class="done">Organization registered</li>
+    <li class="{% if event.is_drawn or total >= min_members %}done{% else %}now{% endif %}">Employees sign up</li>
+    <li class="{% if event.is_drawn %}done{% elif total >= min_members %}now{% endif %}">Secret Santas assigned</li>
+    <li class="{% if event.is_drawn and revealed == total %}done{% elif event.is_drawn %}now{% endif %}">Gifts unwrapped</li>
+  </ol>
+  {% endwith %}
+
+  <div class="detail-grid">
+    <div class="card">
+      <h2>Members</h2>
+      {% if event.is_drawn %}<p class="muted">Assignments are hidden, even from you. Each person sees only who they're gifting.</p>
+      {% else %}<p class="muted">Everyone who signs up with your organization code shows up here.</p>{% endif %}
+      <ul class="people">
+        {% for m in members %}
+        <li>
+          <span class="avatar" style="--h: {% widthratio forloop.counter 1 47 %}">{{ m.display_name|slice:":1"|upper }}</span>
+          <div class="who"><b>{{ m.display_name }}{% if m.user == request.user %} (you){% endif %}</b><small>{{ m.user.email }}{% if m.user.phone_number %} · {{ m.user.phone_number }}{% endif %}</small></div>
+          {% if event.is_drawn %}
+            <span class="tag {% if m.has_revealed %}tag-ok{% endif %}">{% if m.has_revealed %}Unwrapped{% elif m.user.has_joined %}Not opened yet{% else %}Not joined{% endif %}</span>
+          {% else %}
+            <span class="tag {% if m.user.has_joined %}tag-ok{% endif %}">{% if m.user.has_joined %}Joined{% else %}Invited{% endif %}</span>
+            {% if m.wishlist %}<span class="tag" title="Has a wishlist">🎀</span>{% endif %}
+          {% endif %}
+          <div class="row-tools">
+            {% if m.invite_link %}<button type="button" class="btn btn-sm btn-ghost-dark copy" data-copy="{{ m.invite_link }}">Copy invite</button>{% endif %}
+            {% if not event.is_drawn %}
+            <form method="post" action="{% url 'member_remove' event.pk m.pk %}" data-confirm="Remove {{ m.display_name }} from this event?">{% csrf_token %}<button class="icon-btn danger-hover" title="Remove" aria-label="Remove {{ m.display_name }}">✕</button></form>
+            {% endif %}
+          </div>
+        </li>
+        {% empty %}
+        <li class="muted">Nobody yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <aside class="side">
+      {% if not event.is_drawn %}
+      <div class="card draw-card">
+        <svg viewBox="0 0 120 100" width="110" class="hat" aria-hidden="true">
+          <path d="M20 78 C30 30 60 8 92 22 C100 26 104 36 100 44 C90 34 74 34 66 48 L84 78Z" fill="#c8102e"/>
+          <circle cx="100" cy="46" r="10" fill="#fff"/><rect x="10" y="74" width="84" height="18" rx="9" fill="#fff"/>
+        </svg>
+        <h2>Assign Secret Santa</h2>
+        <p class="muted">Press this once everyone has signed up. Members are put in one circle in random order, and each person is Secret Santa for the next one. Everyone gives one gift and gets exactly one Secret Santa.</p>
+        {% if members|length < min_members %}<p class="warn">You need at least {{ min_members }} members. {{ members|length }} so far.</p>{% endif %}
+        <form method="post" action="{% url 'event_draw' event.pk %}" id="drawForm">{% csrf_token %}
+          <button class="btn btn-red btn-block" {% if members|length < min_members %}disabled{% endif %}>Assign Secret Santa 🎅</button>
+        </form>
+      </div>
+      {% else %}
+      <div class="card">
+        <h2>Need to redo it?</h2>
+        <p class="muted">Resetting clears every assignment and all chats, and opens the code to new sign-ups again.</p>
+        <form method="post" action="{% url 'event_reset' event.pk %}" data-confirm="Reset the assignment? Everyone's Secret Santa and all chats will be cleared.">{% csrf_token %}
+          <button class="btn btn-ghost-dark btn-block">Reset assignment</button>
+        </form>
+      </div>
+      {% endif %}
+      {% if me_member %}<a class="card link-card" href="{% url 'member_page' event.pk %}">🎁 You're taking part too. Open your own Secret Santa page →</a>{% endif %}
+      {% if event.note %}<div class="card note"><h2>Note</h2><p>{{ event.note|linebreaksbr }}</p></div>{% endif %}
+      <form method="post" action="{% url 'event_delete' event.pk %}" data-confirm="Delete this organization and its Secret Santa permanently?">{% csrf_token %}
+        <button class="linklike danger">Delete organization</button>
+      </form>
+    </aside>
+  </div>
+</section>
+
+<div class="overlay" id="drawOverlay" hidden>
+  <div class="overlay-inner">
+    <svg viewBox="0 0 300 260" width="300" aria-hidden="true">
+      <g class="names-fly">
+        {% for m in members|slice:":10" %}
+        <text x="{% cycle 40 250 70 220 110 190 30 260 140 160 %}" y="{% cycle 30 50 20 40 60 25 70 35 15 55 %}" class="fly-name" style="animation-delay: {{ forloop.counter0 }}00ms">{{ m.display_name|truncatechars:10 }}</text>
+        {% endfor %}
+      </g>
+      <g class="big-hat">
+        <path d="M60 210 C80 120 140 80 200 104 C214 110 222 128 214 142 C196 126 170 126 156 150 L190 210Z" fill="#c8102e"/>
+        <circle cx="216" cy="146" r="18" fill="#fff"/><rect x="40" y="200" width="170" height="34" rx="17" fill="#fff"/>
+      </g>
+    </svg>
+    <p class="overlay-text">Shaking the hat…</p>
+  </div>
+</div>
+
+<div class="overlay" id="confirmBox" hidden>
+  <div class="card confirm-card" role="dialog" aria-modal="true" aria-labelledby="confirmText">
+    <p id="confirmText"></p>
+    <div class="confirm-actions"><button type="button" class="btn btn-ghost-dark" id="confirmNo">Cancel</button><button type="button" class="btn btn-red" id="confirmYes">Yes, do it</button></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Register your organization · Secret Santa{% endblock %}
+{% block main %}
+<section class="wrap">
+  <h1>Register your organization</h1>
+  <p class="sub">You'll get a unique <b>organization code</b>. Share it with your employees: they sign up with it, and once everyone has joined you assign the Secret Santas.</p>
+
+  {% if errors %}
+  <div class="card error-card" role="alert">
+    <h2>Please fix these first</h2>
+    <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+
+  <form method="post" class="form two-col" id="eventForm" novalidate>
+    {% csrf_token %}
+    <div class="card">
+      <h2>🏢 Organization</h2>
+      <label class="ac-wrap">Organization name
+        <input id="company" name="company" type="text" value="{{ form.company }}" placeholder="e.g. NovaTech Solutions" autocomplete="off" required>
+        <ul id="suggestions" class="suggestions" role="listbox" hidden></ul>
+      </label>
+      <p class="hint">The name doesn't have to be unique. Your organization code will be.</p>
+      <label>Department <small class="muted">(optional)</small>
+        <input id="department" name="department" type="text" value="{{ form.department }}" list="deptList" placeholder="Pick or type a department" autocomplete="off">
+        <datalist id="deptList"></datalist>
+      </label>
+      <div class="chips" id="deptChips"></div>
+      <p class="hint" id="dirHint"></p>
+    </div>
+
+    <div class="card">
+      <h2>🎄 Secret Santa details</h2>
+      <label>Title <input type="text" name="title" value="{{ form.title }}"></label>
+      <div class="row2">
+        <label>Gift budget <input type="text" name="budget" value="{{ form.budget }}" placeholder="₹1,000"></label>
+        <label>Gift exchange date <input type="date" name="exchange_date" value="{{ form.exchange_date }}"></label>
+      </div>
+      <label>Note for everyone <textarea name="note" rows="3" placeholder="Gifts under the cafeteria tree by 4pm!">{{ form.note }}</textarea></label>
+      <label class="check"><input type="checkbox" name="join_myself" {% if form.join_myself %}checked{% endif %}> I'm taking part in the Secret Santa too</label>
+    </div>
+
+    <div class="submit-bar"><button class="btn btn-red btn-lg" id="submitBtn">Register organization &amp; get code 🎁</button></div>
+  </form>
+</section>
+{{ directory|json_script:"directory-data" }}
+{% endblock %}
+{% block scripts %}<script>window.initEventForm && window.initEventForm();</script>{% endblock %}

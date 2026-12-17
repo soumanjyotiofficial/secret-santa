@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block main %}
+  <!-- Search Box -->
+  <section class="max-w-4xl mx-auto mt-8">
+    <label for="search" class="block text-lg font-semibold text-gray-700 mb-2">Search Company</label>
+    <input id="search" type="text" placeholder="Type company initials..."
+      class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-red-500">
+    <!-- Autocomplete Suggestions -->
+    <ul id="suggestions" class="mt-2 bg-white border border-gray-200 rounded-lg shadow-md hidden"></ul>
+  </section>
+
+  <!-- Company Cards -->
+  <section id="company-list" class="max-w-6xl mx-auto mt-10 grid md:grid-cols-3 gap-6 px-6">
+    <!-- Example cards -->
+    {% for client in corp_db %}
+    <div class="bg-white shadow-lg rounded-lg p-6 text-center">
+      <h3 class="text-xl font-bold text-red-700">{{client.company_name}}</h3>
+      <p class="text-gray-600">Department: {{client.department_name}}</p>
+    </div>
+    {% endfor %}
+    <div class="bg-white shadow-lg rounded-lg p-6 text-center">
+      <h3 class="text-xl font-bold text-red-700">XYZ Corp</h3>
+      <p class="text-gray-600">Department: HR</p>
+    </div>
+    <div class="bg-white shadow-lg rounded-lg p-6 text-center">
+      <h3 class="text-xl font-bold text-red-700">ABC Solutions</h3>
+      <p class="text-gray-600">Department: Finance</p>
+    </div>
+  </section>
+
+
+  <!-- JavaScript for Search & Autocomplete -->
+  <script>
+    const companies = ["SS Technologies", "XYZ Corp", "ABC Solutions", "SS Enterprises", "Smart Systems"];
+    const searchInput = document.getElementById("search");
+    const suggestionsBox = document.getElementById("suggestions");
+    const companyList = document.getElementById("company-list");
+
+    searchInput.addEventListener("input", () => {
+      const query = searchInput.value.toLowerCase();
+      suggestionsBox.innerHTML = "";
+      if (query.length > 0) {
+        const matches = companies.filter(c => c.toLowerCase().startsWith(query));
+        if (matches.length > 0) {
+          suggestionsBox.classList.remove("hidden");
+          matches.forEach(match => {
+            const li = document.createElement("li");
+            li.textContent = match;
+            li.className = "px-4 py-2 hover:bg-red-100 cursor-pointer";
+            li.addEventListener("click", () => {
+              searchInput.value = match;
+              suggestionsBox.classList.add("hidden");
+              filterCompanies(match);
+            });
+            suggestionsBox.appendChild(li);
+          });
+        } else {
+          suggestionsBox.classList.add("hidden");
+        }
+      } else {
+        suggestionsBox.classList.add("hidden");
+        filterCompanies("");
+      }
+    });
+
+    function filterCompanies(query) {
+      const cards = companyList.children;
+      for (let card of cards) {
+        const name = card.querySelector("h3").textContent.toLowerCase();
+        card.style.display = name.startsWith(query.toLowerCase()) || query === "" ? "block" : "none";
+      }
+    }
+  </script>
+
+{% endblock %}

@@ -1,0 +1,6 @@
+Django>=6.0,<6.1
+django-import-export>=4.3
+openpyxl>=3.1        # reads uploaded .xlsx employee lists
+asgiref>=3.8
+sqlparse>=0.5
+tzdata>=2024.1       # time zones on Windows

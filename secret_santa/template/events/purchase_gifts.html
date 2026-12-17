@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Purchase gifts · Secret Santa{% endblock %}
+{% block main %}
+<section class="wrap">
+  <div class="page-head">
+    <div>
+      <h1>Purchase gifts 🛍️</h1>
+      <p class="sub">Find the perfect present for your giftee. Links open Amazon in a new tab.</p>
+    </div>
+    <a class="btn btn-gold" href="{{ browse_all }}" target="_blank" rel="sponsored noopener noreferrer">Browse all gifts ↗</a>
+  </div>
+
+  {% if giftees %}
+  <h2 class="gifts-h">For your giftee</h2>
+  <div class="grid">
+    {% for g in giftees %}
+    <div class="card">
+      <p class="org">{{ g.member.event.company_name }}{% if g.member.event.budget %} · Budget {{ g.member.event.budget }}{% endif %}</p>
+      <h3>🎁 {{ g.member.giftee.display_name }}</h3>
+      {% if g.links.items %}
+      <p class="muted small">From their wishlist:</p>
+      <ul class="shop-items">
+        {% for it in g.links.items %}<li><a href="{{ it.url }}" target="_blank" rel="sponsored noopener noreferrer">🛒 {{ it.label }}</a></li>{% endfor %}
+      </ul>
+      {% else %}
+      <p class="muted small">No wishlist yet. Ask them in the anonymous chat, or pick an idea below.</p>
+      {% endif %}
+      <a class="btn btn-sm btn-gold" href="{{ g.links.browse }}" target="_blank" rel="sponsored noopener noreferrer">Gifts within budget ↗</a>
+    </div>
+    {% endfor %}
+  </div>
+  {% elif user.is_authenticated %}
+  <p class="sub gifts-note">Unwrap your gift on <a href="{% url 'my_santa' %}">My Secret Santa</a> to see shopping links for your giftee's wishlist here.</p>
+  {% endif %}
+
+  <h2 class="gifts-h">Gift ideas</h2>
+  <div class="feature-grid gift-ideas">
+    {% for i in ideas %}
+    <a class="feature gift-idea" href="{{ i.url }}" target="_blank" rel="sponsored noopener noreferrer">
+      <span class="f-ico">{{ i.icon }}</span>
+      <h3>{{ i.title }}</h3>
+      <p>{{ i.text }}</p>
+    </a>
+    {% endfor %}
+  </div>
+
+  {% if show_disclosure %}<p class="sub small gifts-note">{{ disclosure }}</p>{% endif %}
+</section>
+{% endblock %}

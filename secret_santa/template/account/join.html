@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Join your organization · Secret Santa{% endblock %}
+{% block main %}
+<section class="narrow card festive">
+  <h1>{% if user.is_authenticated %}Join an organization{% else %}Employee sign up{% endif %}</h1>
+  <p class="muted">Enter the organization code your representative shared with you.</p>
+
+  {% if errors %}
+  <div class="error-card" role="alert">
+    <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+
+  <form class="form" method="post" action="{% url 'join_organization' %}" novalidate>
+    {% csrf_token %}
+    <label>Organization code
+      <input type="text" name="code" value="{{ data.code }}" placeholder="ABCD-EFGH" required autocomplete="off" autocapitalize="characters" spellcheck="false">
+    </label>
+    {% if not user.is_authenticated %}
+    <div class="row2">
+      <label>First name <input type="text" name="first_name" value="{{ data.first_name }}" required autocomplete="given-name"></label>
+      <label>Last name <input type="text" name="last_name" value="{{ data.last_name }}" autocomplete="family-name"></label>
+    </div>
+    <label>Personal email <input type="email" name="email" value="{{ data.email }}" placeholder="yourname@gmail.com" required autocomplete="email"></label>
+    <p class="hint">Use your personal email, not your work email, so your Secret Santa emails stay private.</p>
+    <label>Phone number <input type="tel" name="phone" value="{{ data.phone }}" placeholder="9876543210" autocomplete="tel"></label>
+    <label>Password <input type="password" name="password" placeholder="At least 8 characters" required autocomplete="new-password"></label>
+    <label>Confirm password <input type="password" name="password2" placeholder="Type it again" required autocomplete="new-password"></label>
+    <button type="submit" class="btn btn-red btn-block">Sign up &amp; join 🎄</button>
+    {% else %}
+    <button type="submit" class="btn btn-red btn-block">Join 🎄</button>
+    {% endif %}
+  </form>
+  {% if not user.is_authenticated %}
+  <p class="muted center">Already have an account? <a href="{% url 'login_page' %}?next={% url 'join_organization' %}{% if data.code %}%3Fcode%3D{{ data.code|urlencode }}{% endif %}">Log in</a> and enter the code.</p>
+  {% endif %}
+</section>
+{% endblock %}

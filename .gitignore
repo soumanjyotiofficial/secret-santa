@@ -1,0 +1,21 @@
+# Private data: users, emails, password hashes. Never commit it.
+*.sqlite3
+*.sqlite3-journal
+
+# Rebuilt on each machine
+venv/
+.venv/
+__pycache__/
+*.pyc
+staticfiles/
+media/
+
+# Secrets and local settings
+.env
+*.env
+
+# Editor and app files
+.idea/
+.vscode/
+.claude/
+*.zip

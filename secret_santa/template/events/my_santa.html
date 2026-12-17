@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}My Secret Santa{% endblock %}
+{% block main %}
+<section class="wrap">
+  <div class="page-head">
+    <div>
+      <h1>Ho ho ho, {{ user.display_name }}!</h1>
+      <p class="sub">Your Secret Santa exchanges.</p>
+    </div>
+  </div>
+  {% if memberships %}
+  <div class="grid">
+    {% for m in memberships %}
+    <a class="card event-card member-card" href="{% url 'member_page' m.event_id %}">
+      <div class="ribbon {% if m.event.is_drawn %}done{% endif %}">{% if m.has_revealed %}Unwrapped{% elif m.event.is_drawn %}Open me!{% else %}Waiting{% endif %}</div>
+      <p class="org">{{ m.event.company_name }}{% if m.event.department %} · {{ m.event.department }}{% endif %}</p>
+      <h3>{{ m.event.title }}</h3>
+      <p class="muted">
+        {% if m.has_revealed %}You're gifting <b>{{ m.giftee.display_name }}</b>
+        {% elif m.event.is_drawn %}🎁 Your gift box is ready to unwrap
+        {% else %}Secret Santas haven't been assigned yet{% endif %}
+      </p>
+      {% if not m.wishlist %}<span class="tag">Add your wishlist</span>{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card empty center">
+    <svg viewBox="0 0 120 100" width="110" class="hat" aria-hidden="true"><path d="M20 78 C30 30 60 8 92 22 C100 26 104 36 100 44 C90 34 74 34 66 48 L84 78Z" fill="#c8102e"/><circle cx="100" cy="46" r="10" fill="#fff"/><rect x="10" y="74" width="84" height="18" rx="9" fill="#fff"/></svg>
+    <h2>You're not in any exchange yet</h2>
+    <p class="muted">Enter the organization code your representative shared to join.</p>
+    {% if user.is_representative or user.is_superuser %}<a class="btn btn-red" href="{% url 'event_create' %}">Register an organization</a>{% endif %}
+  </div>
+  {% endif %}
+  <form class="join-inline" method="post" action="{% url 'join_organization' %}">
+    {% csrf_token %}
+    <input name="code" placeholder="Organization code" aria-label="Organization code" required autocomplete="off">
+    <button class="btn btn-gold">Join with code</button>
+  </form>
+</section>
+{% endblock %}

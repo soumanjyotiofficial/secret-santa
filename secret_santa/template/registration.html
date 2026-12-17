@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Representative registration · Secret Santa{% endblock %}
+{% block main %}
+<section class="narrow card festive">
+  <h1>Representative registration</h1>
+  <p class="muted">Representatives register their organization and get a code to share. Employees don't register here: they <a href="{% url 'join_organization' %}">sign up with the organization code</a>.</p>
+  <form class="form" method="post" action="{% url 'registration' %}" novalidate>
+    {% csrf_token %}
+    <div class="row2">
+      <label>First name <input type="text" name="first_name" value="{{ data.first_name }}" autocomplete="given-name"></label>
+      <label>Last name <input type="text" name="last_name" value="{{ data.last_name }}" autocomplete="family-name"></label>
+    </div>
+    <label>Username <input type="text" name="username" value="{{ data.username }}" placeholder="Choose a username" required autocomplete="username"></label>
+    <label>Personal email <input type="email" name="email" value="{{ data.email }}" placeholder="yourname@gmail.com" required autocomplete="email"></label>
+    <p class="hint">Use your personal email, not your work email.</p>
+    <label>Phone number <input type="tel" name="phone" value="{{ data.phone }}" placeholder="9876543210" required autocomplete="tel"></label>
+    <label>Password <input type="password" name="password" placeholder="At least 8 characters" required autocomplete="new-password"></label>
+    <label>Confirm password <input type="password" name="password2" placeholder="Type it again" required autocomplete="new-password"></label>
+    <button type="submit" class="btn btn-red btn-block">Register &amp; continue 🎄</button>
+  </form>
+  <p class="muted center">Already registered? <a href="{% url 'login_page' %}">Log in</a></p>
+</section>
+{% endblock %}

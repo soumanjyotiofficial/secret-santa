@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}My profile · Secret Santa{% endblock %}
+{% block main %}
+<section class="wrap profile-wrap">
+  <h1>My profile</h1>
+  <div class="two-col">
+    <form method="post" class="card form">
+      {% csrf_token %}
+      <h2>Your details</h2>
+      <div class="row2">
+        <label>First name <input name="first_name" value="{{ user.first_name }}"></label>
+        <label>Last name <input name="last_name" value="{{ user.last_name }}"></label>
+      </div>
+      <label>Phone number <input name="phone_number" type="tel" value="{{ user.phone_number }}"></label>
+      <label>Email <input value="{{ user.email }}" disabled></label>
+      <label>Username <input value="{{ user.username }}" disabled></label>
+      <p class="muted small">Role: {% if user.is_representative %}Department representative{% else %}Employee{% endif %}</p>
+      <button class="btn btn-gold">Save details</button>
+    </form>
+    <form method="post" class="card form">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="password">
+      <h2>Change password</h2>
+      {% for field in password_form %}
+      <label>{{ field.label }} {{ field }}{% for e in field.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>
+      {% endfor %}
+      <button class="btn btn-red">Update password</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

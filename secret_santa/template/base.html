@@ -1,0 +1,91 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Corporate Secret Santa Platform{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <div class="garland" aria-hidden="true">
+    {% for _ in "123456789012345678901234567890" %}
+    <svg class="bulb" viewBox="0 0 40 46" width="40" height="46">
+      <path class="wire" d="M0 6 Q20 18 40 6" />
+      <rect x="16" y="11" width="8" height="7" rx="1.5" class="cap" />
+      <path class="glass" d="M20 17 C11 22 12 36 20 42 C28 36 29 22 20 17Z" />
+      <ellipse cx="17" cy="27" rx="2" ry="4" class="shine" />
+    </svg>
+    {% endfor %}
+  </div>
+  <div id="snow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a href="{% url 'home' %}" class="brand">
+      <svg class="brand-icon" viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
+        <rect x="8" y="26" width="48" height="32" rx="4" fill="#c8102e"/>
+        <rect x="4" y="18" width="56" height="12" rx="3" fill="#e0263f"/>
+        <rect x="28" y="18" width="8" height="40" fill="#f5c542"/>
+        <path d="M32 18 C20 4 10 12 22 18 M32 18 C44 4 54 12 42 18" stroke="#f5c542" stroke-width="5" fill="none" stroke-linecap="round">
+          <animateTransform attributeName="transform" type="scale" values="1;1.06;1" dur="1.8s" repeatCount="indefinite" additive="sum"/>
+        </path>
+      </svg>
+      <span>Secret Santa <em>Platform</em></span>
+    </a>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false" type="button"><span></span><span></span><span></span></button>
+    <nav id="mainNav">
+      <a href="{% url 'view_corprate_database' %}">Company directory</a>
+      <a href="{% url 'purchase_gifts' %}">🛍️ Purchase gifts</a>
+      {% if user.is_authenticated %}
+        {% if user.is_representative or user.is_superuser %}
+          <a href="{% url 'my_events' %}">My organizations</a>
+        {% endif %}
+        <a href="{% url 'my_santa' %}">My Secret Santa</a>
+        <a href="{% url 'my_profile' %}" class="nav-user" title="Profile">
+          <span class="mini-avatar">{{ user.display_name|slice:":1"|upper }}</span>{{ user.display_name|truncatechars:16 }}
+        </a>
+        {% if user.is_representative or user.is_superuser %}
+          <a href="{% url 'event_create' %}" class="btn btn-sm btn-gold">+ Register organization</a>
+        {% endif %}
+        <form method="post" action="{% url 'logout' %}" class="inline">{% csrf_token %}<button class="linklike">Log out</button></form>
+      {% else %}
+        <a href="{% url 'login_page' %}">Login</a>
+        <a href="{% url 'join_organization' %}">Employee sign up</a>
+        <a href="{% url 'registration' %}" class="btn btn-sm btn-gold">Register as representative</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main>
+    {% if messages %}
+    <div class="messages">
+      {% for message in messages %}
+      <div class="msg msg-{{ message.tags }}" role="alert">
+        <span>{{ message }}</span>
+        <button type="button" class="msg-close" aria-label="Dismiss" onclick="this.parentElement.remove()">×</button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% block main %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <svg class="hills" viewBox="0 0 1440 180" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 110 C240 40 420 150 720 90 C1000 30 1200 140 1440 80 L1440 180 L0 180Z" fill="#dfe9f5"/>
+      <path d="M0 140 C300 90 520 170 820 125 C1100 85 1260 150 1440 120 L1440 180 L0 180Z" fill="#ffffff"/>
+    </svg>
+    <div class="footer-trees" aria-hidden="true">
+      {% for _ in "1234567" %}
+      <svg viewBox="0 0 40 60" class="pine"><path d="M20 2 L34 26 L27 26 L38 44 L2 44 L13 26 L6 26Z" fill="#1d5c3a"/><path d="M20 2 L28 16 L20 13 L12 16Z" fill="#fff" opacity=".85"/><rect x="17" y="44" width="6" height="10" fill="#6b3d1f"/></svg>
+      {% endfor %}
+    </div>
+    <p>&copy; 2026 Corporate Secret Santa Platform 🎁 · Keep it secret, keep it kind.</p>
+  </footer>
+
+  <script src="{% static 'js/main.js' %}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
